@@ -77,11 +77,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Document Q&A — Ask your PDFs anything" },
+      {
+        name: "description",
+        content:
+          "Upload PDFs and ask natural-language questions. Retrieval-augmented answers grounded in your documents, with sources and page citations.",
+      },
+      { name: "author", content: "Document Q&A" },
+      { property: "og:title", content: "Document Q&A — Ask your PDFs anything" },
+      {
+        property: "og:description",
+        content:
+          "Retrieval-augmented answers grounded strictly in your uploaded PDFs.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
