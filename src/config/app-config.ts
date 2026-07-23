@@ -8,8 +8,11 @@ export const appConfig = {
     tagline: "Ask anything. Answers grounded in your PDFs.",
   },
   openrouter: {
-    /** Any OpenRouter chat-completion model id. */
-    model: "openai/gpt-4o-mini",
+    /** Ordered list of OpenRouter model ids to try. First available wins. */
+    models: [
+      "google/gemini-flash-1.5:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+    ],
     baseUrl: "https://openrouter.ai/api/v1",
     temperature: 0.15,
     maxTokens: 900,

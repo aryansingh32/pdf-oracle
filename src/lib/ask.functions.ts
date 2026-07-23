@@ -28,7 +28,7 @@ export const askQuestion = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => AskInput.parse(data))
   .handler(async ({ data }) => {
     if (data.contexts.length === 0) {
-      return { answer: NO_ANSWER, model: appConfig.openrouter.model };
+      return { answer: NO_ANSWER, model: appConfig.openrouter.models[0] };
     }
 
     const apiKey = process.env.OPENROUTER_API_KEY;
@@ -56,46 +56,55 @@ export const askQuestion = createServerFn({ method: "POST" })
 
     const userMessage = `Context:\n${contextBlock}\n\nQuestion: ${data.question}`;
 
-    let response: Response;
-    try {
-      response = await fetch(`${appConfig.openrouter.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": "https://lovable.dev",
-          "X-Title": "Document Q&A",
-        },
-        body: JSON.stringify({
-          model: appConfig.openrouter.model,
-          temperature: appConfig.openrouter.temperature,
-          max_tokens: appConfig.openrouter.maxTokens,
-          messages: [
-            { role: "system", content: system },
-            ...data.history,
-            { role: "user", content: userMessage },
-          ],
-        }),
-      });
-    } catch (err) {
-      throw new Error(
-        `Network error while contacting OpenRouter: ${(err as Error).message}`,
-      );
+    const messages = [
+      { role: "system", content: system },
+      ...data.history,
+      { role: "user", content: userMessage },
+    ];
+
+    const errors: string[] = [];
+    for (const model of appConfig.openrouter.models) {
+      try {
+        const response = await fetch(
+          `${appConfig.openrouter.baseUrl}/chat/completions`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+              "HTTP-Referer": "https://lovable.dev",
+              "X-Title": "Document Q&A",
+            },
+            body: JSON.stringify({
+              model,
+              temperature: appConfig.openrouter.temperature,
+              max_tokens: appConfig.openrouter.maxTokens,
+              messages,
+            }),
+          },
+        );
+
+        if (!response.ok) {
+          const detail = await response.text().catch(() => "");
+          errors.push(`${model} → ${response.status}: ${detail.slice(0, 160)}`);
+          continue;
+        }
+
+        const json = (await response.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const answer = json.choices?.[0]?.message?.content?.trim() ?? "";
+        if (answer.length === 0) {
+          errors.push(`${model} → empty response`);
+          continue;
+        }
+        return { answer, model };
+      } catch (err) {
+        errors.push(`${model} → ${(err as Error).message}`);
+      }
     }
 
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      throw new Error(
-        `OpenRouter request failed (${response.status}): ${detail.slice(0, 240)}`,
-      );
-    }
-
-    const json = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const answer = json.choices?.[0]?.message?.content?.trim() ?? "";
-    return {
-      answer: answer.length > 0 ? answer : NO_ANSWER,
-      model: appConfig.openrouter.model,
-    };
+    throw new Error(
+      `All OpenRouter models failed. ${errors.join(" | ")}`,
+    );
   });
