@@ -61,7 +61,12 @@ export function ChatPanel({ hasDocuments, onQuestionAsked }: Props) {
     try {
       const queryVec = await embedQuery(question);
       const results = await search(queryVec, appConfig.retrieval.topK);
-      const relevant = results.filter((r) => r.score >= appConfig.retrieval.minScore);
+      let relevant = results.filter((r) => r.score >= appConfig.retrieval.minScore);
+      // Fallback: if the score floor filtered everything, still send the top matches
+      // so the LLM can decide whether the context is sufficient.
+      if (relevant.length === 0 && results.length > 0) {
+        relevant = results.slice(0, Math.min(4, results.length));
+      }
 
       const sources: SourceCitation[] = relevant.map((r) => ({
         docName: r.docName,
