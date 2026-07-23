@@ -28,9 +28,9 @@ export const appConfig = {
     minChars: 40,
   },
   retrieval: {
-    topK: 5,
+    topK: 6,
     /** Score floor for a chunk to count as relevant. */
-    minScore: 0.28,
+    minScore: 0.15,
   },
 } as const;
 
