@@ -204,7 +204,7 @@ export function ChatPanel({ hasDocuments, onQuestionAsked }: Props) {
           </Button>
         </div>
         <p className="mx-auto mt-2 max-w-3xl text-center text-[11px] text-muted-foreground">
-          Retrieval-augmented answers via OpenRouter · {appConfig.openrouter.model}
+          Retrieval-augmented answers via OpenRouter · {appConfig.openrouter.models.join(" / ")}
         </p>
       </div>
     </div>

@@ -84,7 +84,7 @@ function Home() {
         <div className="border-t border-sidebar-border/60 p-4 text-[10px] text-muted-foreground">
           Embeddings run locally with MiniLM · Model:{" "}
           <span className="font-mono text-foreground/80">
-            {appConfig.openrouter.model}
+            {appConfig.openrouter.models.join(" / ")}
           </span>
         </div>
       </aside>
